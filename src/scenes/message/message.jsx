@@ -118,23 +118,23 @@ export default function Message() {
           <p>
             So firstly, I hopee you find happiness and pleasure
             in all the little things that life gives youu, and
-            that you're not too hard on yourself.
+            that you're never too hard on yourself.
           </p>
 
           <p>
-            One more thing I've always wanted to sayy. Since we
-            spent a lot of years apart, there were a lot of things
-            I left undone and unsaid. Things I could've done differently.
+            One more thing I wanted to sayy. Since we
+            did'nt really got along through the years, there were a lot of things
+            Things I could've done differently as a friend.
           </p>
 
           <p>
-            But even after all this time, i think got another
+            But still even after all this time, i think got another
             chance to be your friend and got to know you better.
           </p>
 
           <p>
-            So yeah, this is me trying to make up for a little
-            of that lost time, in whatever little ways I can.
+            So yeah, this is me just trying to make up a little
+            for that time, in whatever little way I could.
           </p>
 
           <p>
