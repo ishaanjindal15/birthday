@@ -235,7 +235,7 @@ function NightScene({ onContinue }) {
 
         {showJourney && (
           <p className="journey-text">
-            And take it all in — look how far you've come.
+            And take this all thiss inn.
           </p>
         )}
 
