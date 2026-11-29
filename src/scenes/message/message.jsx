@@ -124,7 +124,7 @@ export default function Message() {
           <p>
             One more thing I wanted to sayy. Since we
             did'nt really got along through the years, there were a lot of things
-            Things I could've done differently as a friend.
+            i could've done differently as a friend but i guess it's okayy.
           </p>
 
           <p>
