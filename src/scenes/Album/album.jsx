@@ -125,7 +125,7 @@ export default function Album({ audio, onComplete }) {
         <section className="epilogue-message" key="first">
           <p>
             I hope you know that all the people who love you
-            are proud of you even mee!!
+            are proud of you !!
             <br />
             on the days when u feel like it and also on the days u don't.
           </p>
@@ -136,7 +136,7 @@ export default function Album({ audio, onComplete }) {
 
           <p>
             But before we talk about how far you've come,
-            let's take a little walk down memory lane with comfortable flats so you don'tt collapse your veins
+            let's take a little walk down memory lane with comfortable flats so you don'tt hurtt ur feet, sorrryy bad joke
              <br />
             shall wee??
           </p>

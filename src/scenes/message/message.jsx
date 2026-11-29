@@ -2,116 +2,92 @@
 import { useEffect, useRef, useState } from "react";
 import "./message.css";
 
-const DISPLAY_DURATION = 38 * 1000;
-const POEM_DELAY = 18 * 1000;
-const FADE_DURATION = 3000;
+const MUSIC_DELAY = 18 * 1000;
 const SONG_DURATION = 63 * 1000;
+const FADE_DURATION = 3000;
 
 export default function Message() {
   const [visible, setVisible] = useState(false);
-  const [showPoem, setShowPoem] = useState(false);
-  const [poemVisible, setPoemVisible] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [showEnding, setShowEnding] = useState(false);
 
   const audioRef = useRef(null);
 
   useEffect(() => {
-    let messageTimer;
-    let poemTimer;
-    let transitionTimer;
+    let musicTimer;
     let songTimer;
     let endingTimer;
     let fadeInInterval;
     let fadeOutInterval;
 
-    // Show personal message.
+    // Fade in the personal message.
     const showTimer = setTimeout(() => {
       setVisible(true);
     }, 100);
 
-    // After 30 seconds, fade out personal message.
-    messageTimer = setTimeout(() => {
-      setFadingOut(true);
+    // Start Sweet Nothing after 18 seconds.
+    musicTimer = setTimeout(() => {
+      const audio = new Audio(
+        "/audio%20assets/sweet%20nothing.mp3"
+      );
 
-      transitionTimer = setTimeout(() => {
-        setShowPoem(true);
+      audio.volume = 0;
+      audioRef.current = audio;
 
-        requestAnimationFrame(() => {
-          setPoemVisible(true);
-        });
+      audio.play()
+        .then(() => {
+          let volume = 0;
 
-        // Keep poem visible. Start music after 18 seconds.
-        poemTimer = setTimeout(() => {
-          const audio = new Audio(
-            "/audio%20assets/sweet%20nothing.mp3"
-          );
+          // Fade music in.
+          fadeInInterval = setInterval(() => {
+            volume = Math.min(volume + 0.02, 0.45);
+            audio.volume = volume;
 
-          audio.volume = 0;
-          audioRef.current = audio;
+            if (volume >= 0.45) {
+              clearInterval(fadeInInterval);
+            }
+          }, 100);
 
-          audio.play()
-            .then(() => {
-              let volume = 0;
+          // Let the song play for 63 seconds.
+          songTimer = setTimeout(() => {
+            clearInterval(fadeInInterval);
 
-              // Fade music in.
-              fadeInInterval = setInterval(() => {
-                volume = Math.min(volume + 0.02, 0.45);
-                audio.volume = volume;
+            const startingVolume = audio.volume;
+            const startTime = Date.now();
 
-                if (volume >= 0.45) {
-                  clearInterval(fadeInInterval);
-                }
-              }, 100);
-
-              // Play music for 63 seconds.
-              songTimer = setTimeout(() => {
-                clearInterval(fadeInInterval);
-
-                const startingVolume = audio.volume;
-                const startTime = Date.now();
-
-                // Fade music out over 3 seconds.
-                fadeOutInterval = setInterval(() => {
-                  const progress = Math.min(
-                    (Date.now() - startTime) / FADE_DURATION,
-                    1
-                  );
-
-                  audio.volume = startingVolume * (1 - progress);
-
-                  if (progress >= 1) {
-                    clearInterval(fadeOutInterval);
-
-                    audio.pause();
-                    audio.currentTime = 0;
-
-                    // Only now does the poem fade away.
-                    setPoemVisible(false);
-
-                    endingTimer = setTimeout(() => {
-                      setShowPoem(false);
-                      setShowEnding(true);
-                    }, FADE_DURATION);
-                  }
-                }, 50);
-              }, SONG_DURATION);
-            })
-            .catch((error) => {
-              console.error(
-                "Sweet Nothing playback failed:",
-                error
+            // Fade music out over 3 seconds.
+            fadeOutInterval = setInterval(() => {
+              const progress = Math.min(
+                (Date.now() - startTime) / FADE_DURATION,
+                1
               );
-            });
-        }, POEM_DELAY);
-      }, FADE_DURATION);
-    }, DISPLAY_DURATION);
+
+              audio.volume = startingVolume * (1 - progress);
+
+              if (progress >= 1) {
+                clearInterval(fadeOutInterval);
+
+                audio.pause();
+                audio.currentTime = 0;
+
+                // Now fade out the personal message.
+                setFadingOut(true);
+
+                endingTimer = setTimeout(() => {
+                  setShowEnding(true);
+                }, FADE_DURATION);
+              }
+            }, 50);
+          }, SONG_DURATION);
+        })
+        .catch((error) => {
+          console.error("Sweet Nothing playback failed:", error);
+        });
+    }, MUSIC_DELAY);
 
     return () => {
       clearTimeout(showTimer);
-      clearTimeout(messageTimer);
-      clearTimeout(transitionTimer);
-      clearTimeout(poemTimer);
+      clearTimeout(musicTimer);
       clearTimeout(songTimer);
       clearTimeout(endingTimer);
 
@@ -120,6 +96,7 @@ export default function Message() {
 
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.currentTime = 0;
         audioRef.current = null;
       }
     };
@@ -128,9 +105,7 @@ export default function Message() {
   return (
     <main className="message-scene">
 
-      {/* PERSONAL MESSAGE */}
-
-      {!showPoem && !showEnding && (
+      {!showEnding && (
         <div
           className={`message-content ${
             visible ? "message-visible" : ""
@@ -148,19 +123,18 @@ export default function Message() {
 
           <p>
             One more thing I've always wanted to sayy. Since we
-            spent a lot of years apart, I'm really happy that
-            i got the chance to be your friend and we got to know each other better
-            again.
+            spent a lot of years apart, there were a lot of things
+            I left undone and unsaid. Things I could've done differently.
           </p>
 
           <p>
-            God has been really kindd to me for thatt!!.
+            But even after all this time, i think got another
+            chance to be your friend and got to know you better.
           </p>
 
           <p>
-          So this is just my little way of making you joyfull,
-          and reminding you that you're someone I genuinely
-          appreciate having in my life.
+            So yeah, this is me trying to make up for a little
+            of that lost time, in whatever little ways I can.
           </p>
 
           <p>
@@ -171,32 +145,10 @@ export default function Message() {
         </div>
       )}
 
-      {/* POEM — REMAINS VISIBLE DURING THE SONG */}
-
-      {showPoem && !showEnding && (
-        <div
-          className={`poem-content ${
-            poemVisible ? "poem-visible" : ""
-          }`}
-        >
-          <p>Lastly,</p>
-
-          <p>
-            All this I did without you. This was my loss. <br />
-            All this I want to do with you. This will be my gain. <br />
-            for all the joy of sharing even the simplest passing moments with you, <br />
-            for your laugh, your voice, your eyes, hair and above all for your sweet,
-            ever-surprising mind which is an enchanting quarry in which it is my privilege to delve.
-          </p>
-        </div>
-      )}
-
-      {/* FINAL ENDING */}
-
       {showEnding && (
         <div className="cinematic-ending">
           <div className="ending-sunflower">🌻</div>
-          <h1>THE END.</h1>
+          <h1>And so, the story goes on...</h1>
           <p>♡</p>
         </div>
       )}
